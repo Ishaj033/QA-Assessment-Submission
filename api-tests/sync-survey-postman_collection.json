@@ -1,0 +1,246 @@
+{
+  "info": {
+    "_postman_id": "45fabc5e-63ac-4d3d-96fd-0bbdd0f8baaf",
+    "name": "Offline Survey Sync API Testing :",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60476103",
+    "_collection_link": "https://go.postman.co/collection/60476103-45fabc5e-63ac-4d3d-96fd-0bbdd0f8baaf?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "TC_API_001 - Successful Survey Sync",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response contains worker ID\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.json.worker_id).to.eql(\"ANKIT001\");\r\n});\r\n\r\npm.test(\"Response contains local survey ID\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.json.local_survey_id).to.eql(\"survey_001\");\r\n});\r\n\r\npm.test(\"Response contains unique submission ID\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.json.submission_id)\r\n        .to.eql(\"a1111111-1111-4111-8111-111111111111\");\r\n});\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"worker_id\": \"ANKIT001\",\r\n  \"device_id\": \"DEVICE_ANKIT_01\",\r\n  \"local_survey_id\": \"survey_001\",\r\n  \"submission_id\": \"a1111111-1111-4111-8111-111111111111\",\r\n  \"survey_title\": \"Student Daily Habits Survey\",\r\n  \"answers\": {\r\n    \"q_1\": \"Rahul\",\r\n    \"q_2\": \"5th\",\r\n    \"q_3\": \"No\",\r\n    \"q_4\": \"Homework not assigned\"\r\n  },\r\n  \"submitted_at\": \"2026-11-28T10:00:00Z\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/post",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "post"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC_API_002 - Duplicate Local Survey Sync",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response contains worker ID\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.json.worker_id).to.eql(\"POOJA001\");\r\n});\r\n\r\npm.test(\"Response contains local survey ID\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.json.local_survey_id).to.eql(\"survey_001\");\r\n});\r\n\r\npm.test(\"Response contains unique submission ID\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.json.submission_id)\r\n        .to.eql(\"b2222222-2222-4222-8222-222222222222\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"worker_id\": \"POOJA001\",\r\n  \"device_id\": \"DEVICE_POOJA_01\",\r\n  \"local_survey_id\": \"survey_001\",\r\n  \"submission_id\": \"b2222222-2222-4222-8222-222222222222\",\r\n  \"survey_name\": \"Student Daily Habits Survey\",\r\n  \"responses\": {\r\n    \"q_1\": \"Priya\",\r\n    \"q_2\": \"4th\",\r\n    \"q_3\": \"Yes\",\r\n    \"q_5\": \"Yes\",\r\n    \"q_6\": \"Football\"\r\n  }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/post",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "post"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC_API_003 - Mock API - Ankit Sync",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Pooja worker ID is saved\", function () {\r\n    pm.expect(pm.response.json().worker_id)\r\n        .to.eql(\"POOJA001\");\r\n});\r\n\r\npm.test(\"Same local survey ID is accepted\", function () {\r\n    pm.expect(pm.response.json().local_survey_id)\r\n        .to.eql(\"survey_001\");\r\n});\r\n\r\npm.test(\"Both submissions are saved separately\", function () {\r\n    pm.expect(pm.response.json().total_saved)\r\n        .to.eql(2);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"worker_id\": \"POOJA001\",\r\n  \"device_id\": \"DEVICE_POOJA_01\",\r\n  \"local_survey_id\": \"survey_001\",\r\n  \"submission_id\": \"b2222222-2222-4222-8222-222222222222\",\r\n  \"survey_name\": \"Student Daily Habits Survey\",\r\n  \"responses\": {\r\n    \"q_1\": \"Priya\",\r\n    \"q_2\": \"4th\",\r\n    \"q_3\": \"Yes\",\r\n    \"q_5\": \"Yes\",\r\n    \"q_6\": \"Football\"\r\n  }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/sync-survey",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "sync-survey"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC_API_004 - Mock API - Pooja Sync",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Success message is returned\", function () {\r\n    pm.expect(pm.response.json().message)\r\n        .to.eql(\"Survey synced successfully\");\r\n});\r\n\r\npm.test(\"Ankit worker ID is saved\", function () {\r\n    pm.expect(pm.response.json().worker_id)\r\n        .to.eql(\"ANKIT001\");\r\n});\r\n\r\npm.test(\"One submission is saved\", function () {\r\n    pm.expect(pm.response.json().total_saved)\r\n        .to.eql(1);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"worker_id\": \"ANKIT001\",\r\n  \"device_id\": \"DEVICE_ANKIT_01\",\r\n  \"local_survey_id\": \"survey_001\",\r\n  \"submission_id\": \"a1111111-1111-4111-8111-111111111111\",\r\n  \"survey_title\": \"Student Daily Habits Survey\",\r\n  \"answers\": {\r\n    \"q_1\": \"Rahul\",\r\n    \"q_2\": \"5th\",\r\n    \"q_3\": \"No\",\r\n    \"q_4\": \"Homework not assigned\"\r\n  },\r\n  \"submitted_at\": \"2026-11-28T10:00:00Z\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/sync-survey",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "sync-survey"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC_API_005 - Verify Saved Submissions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/submissions",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "submissions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC_API_006 - Duplicate Submission Prevention",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Duplicate submission returns 409\", function () {\r\n    pm.response.to.have.status(409);\r\n});\r\n\r\npm.test(\"Duplicate submission message is returned\", function () {\r\n    pm.expect(pm.response.json().message)\r\n        .to.eql(\"Submission already synced\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"worker_id\": \"POOJA001\",\r\n  \"device_id\": \"DEVICE_POOJA_01\",\r\n  \"local_survey_id\": \"survey_001\",\r\n  \"submission_id\": \"b2222222-2222-4222-8222-222222222222\",\r\n  \"survey_name\": \"Student Daily Habits Survey\",\r\n  \"responses\": {\r\n    \"q_1\": \"Priya\",\r\n    \"q_2\": \"4th\",\r\n    \"q_3\": \"Yes\",\r\n    \"q_5\": \"Yes\",\r\n    \"q_6\": \"Football\"\r\n  }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/sync-survey",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "sync-survey"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
