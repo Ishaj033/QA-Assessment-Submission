@@ -1,2 +1,5 @@
-node_modules/*
-web-tests/node_modules/*
+node_modules/
+**/node_modules/
+playwright-report/
+test-results/
+.env
